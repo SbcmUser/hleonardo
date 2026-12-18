@@ -685,7 +685,7 @@ var mq=matchMedia('(max-width:860px)'),rm=matchMedia('(prefers-reduced-motion: r
 var cloned=false,paused=false,t,raf=0,last=0,pos=0,SPEED=0.035;
 function clone(){if(cloned)return;Array.prototype.slice.call(nav.children).forEach(function(a){var c=a.cloneNode(true);c.setAttribute('aria-hidden','true');c.tabIndex=-1;c.classList.add('dup');nav.appendChild(c)});cloned=true}
 function step(ts){if(!mq.matches||rm.matches){raf=0;return}
-var dt=last?Math.min(ts-last,100):0;last=ts;var half=nav.scrollWidth/2;
+var dt=last?Math.min(ts-last,100):0;last=ts;var d=nav.querySelector(".dup"),half=d?d.offsetLeft-nav.children[0].offsetLeft:nav.scrollWidth/2;
 if(!paused){pos+=dt*SPEED;if(pos>=half)pos-=half;nav.scrollLeft=pos}
 else{pos=nav.scrollLeft;if(pos>=half){pos-=half;nav.scrollLeft=pos}}
 raf=requestAnimationFrame(step)}
