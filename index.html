@@ -321,6 +321,8 @@ footer button.link{background:none;border:0;padding:0;color:inherit;font:inherit
 /* textos justificados */
 p,li,blockquote,details>div,.box,.resumo{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .note p,main .center p,main [style*="center"] p{text-align:center}
+@media(min-width:861px){nav .dup{display:none}}
+@media(max-width:860px){nav{scroll-behavior:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}}
 </style>
 <!-- Google Analytics 4 com Consent Mode v2. Troque só o ID abaixo pelo da propriedade do Hugo. -->
 <script>
@@ -677,5 +679,23 @@ document.addEventListener('click',e=>{
   update();
 })();
 </script>
+<script>/* Menu do celular rola sozinho para o lado; para quando a pessoa toca */
+(function(){var nav=document.querySelector('header nav');if(!nav)return;
+var mq=matchMedia('(max-width:860px)'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+var cloned=false,paused=false,t,raf=0,last=0,pos=0,SPEED=0.035;
+function clone(){if(cloned)return;Array.prototype.slice.call(nav.children).forEach(function(a){var c=a.cloneNode(true);c.setAttribute('aria-hidden','true');c.tabIndex=-1;c.classList.add('dup');nav.appendChild(c)});cloned=true}
+function step(ts){if(!mq.matches||rm.matches){raf=0;return}
+var dt=last?Math.min(ts-last,100):0;last=ts;var half=nav.scrollWidth/2;
+if(!paused){pos+=dt*SPEED;if(pos>=half)pos-=half;nav.scrollLeft=pos}
+else{pos=nav.scrollLeft;if(pos>=half){pos-=half;nav.scrollLeft=pos}}
+raf=requestAnimationFrame(step)}
+function start(){if(mq.matches&&!rm.matches){clone();if(!raf){last=0;pos=nav.scrollLeft;raf=requestAnimationFrame(step)}}}
+function pause(){paused=true;clearTimeout(t)}
+function resume(){clearTimeout(t);t=setTimeout(function(){pos=nav.scrollLeft;paused=false;last=0},2500)}
+['touchstart','pointerdown','focusin'].forEach(function(e){nav.addEventListener(e,pause,{passive:true})});
+['touchend','touchcancel','pointerup','focusout'].forEach(function(e){nav.addEventListener(e,resume,{passive:true})});
+nav.addEventListener('wheel',function(){pause();resume()},{passive:true});
+if(mq.addEventListener){mq.addEventListener('change',start);rm.addEventListener('change',start)}else{mq.addListener(start)}
+start();})();</script>
 </body>
 </html>
